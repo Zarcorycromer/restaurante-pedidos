@@ -19,6 +19,7 @@ urlpatterns = [
     path('menu/categoria/nueva/', views.categoria_form, name='categoria_nueva'),
     path('menu/categoria/<int:pk>/editar/', views.categoria_form, name='categoria_editar'),
     path('orden/<int:pk>/tomar/', views.tomar_orden, name='tomar_orden'),
+    path('orden/<int:pk>/asignar/', views.asignar_orden, name='asignar_orden'),
     path('orden/<int:pk>/lista/', views.orden_lista, name='orden_lista'),
     path('orden/<int:pk>/entregada/', views.orden_entregada, name='orden_entregada'),
     path('orden/<int:pk>/cancelar/', views.cancelar_orden, name='cancelar_orden'),

@@ -67,6 +67,11 @@ class Orden(models.Model):
     def total(self):
         return sum(d.subtotal for d in self.detalles.all())
 
+    @property
+    def ultimo_cambio(self):
+        if not self.cambios:
+            return ''
+        return self.cambios.strip().split('\n')[-1]
 
 class DetalleOrden(models.Model):
     class Estado(models.TextChoices):

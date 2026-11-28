@@ -1,4 +1,7 @@
-<div class="ticket {% if o.estado == 'PEN' %}pen{% elif o.estado == 'PRE' %}pre{% else %}lis{% endif %}" data-orden="{{ o.pk }}" data-estado="{{ o.estado }}">
+<div class="ticket {% if o.estado == 'PEN' %}pen{% elif o.estado == 'PRE' %}pre{% else %}lis{% endif %}"
+     data-orden="{{ o.pk }}" data-estado="{{ o.estado }}"
+     data-asignado="{{ o.cocinero_id|default_if_none:'' }}"
+     data-cambios="{{ o.cambios|length }}" data-ultimo="{{ o.ultimo_cambio }}">
 
   {% if o.estado == 'LIS' and rol == 'mesero' %}
     <div class="aviso-listo"><i class="bi bi-bell-fill"></i> ¡Listo para entregar!</div>
@@ -19,7 +22,7 @@
 
   <div class="quien">
     <i class="bi bi-person-fill"></i> Mesero: {{ o.mesero.get_full_name|default:o.mesero.username }}
-    {% if o.cocinero %}<br><i class="bi bi-fire"></i> Cocinero: {{ o.cocinero.get_full_name|default:o.cocinero.username }}{% endif %}
+    {% if o.cocinero %}<br><i class="bi bi-fire"></i> {% if o.estado == 'PEN' %}Asignado a{% else %}Cocinero{% endif %}: {{ o.cocinero.get_full_name|default:o.cocinero.username }}{% endif %}
   </div>
 
   {% if o.cambios %}
@@ -59,9 +62,25 @@
 
     {% if rol == 'cocina' %}
       {% if o.estado == 'PEN' %}
-        <form method="post" action="{% url 'tomar_orden' o.pk %}">{% csrf_token %}
-          <button type="submit" class="btn-papa oro"><i class="bi bi-hand-index-thumb-fill"></i> Tomar pedido</button>
-        </form>
+        {% if not o.cocinero_id or o.cocinero_id == user.id %}
+          <form method="post" action="{% url 'tomar_orden' o.pk %}">{% csrf_token %}
+            <button type="submit" class="btn-papa oro"><i class="bi bi-hand-index-thumb-fill"></i> Tomar pedido</button>
+          </form>
+        {% else %}
+          <span class="etiqueta"><i class="bi bi-lock-fill"></i> Asignado a {{ o.cocinero.get_full_name|default:o.cocinero.username }}</span>
+        {% endif %}
+        {% if es_admin %}
+          <form method="post" action="{% url 'asignar_orden' o.pk %}" class="asignar">
+            {% csrf_token %}
+            <select name="cocinero" class="form-select form-select-sm">
+              <option value="">Sin asignar (cualquiera)</option>
+              {% for c in cocineros %}
+                <option value="{{ c.pk }}" {% if c.pk == o.cocinero_id %}selected{% endif %}>{{ c.get_full_name|default:c.username }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn-papa gris sm"><i class="bi bi-person-check-fill"></i> Asignar</button>
+          </form>
+        {% endif %}
       {% elif o.estado == 'PRE' %}
         <form method="post" action="{% url 'orden_lista' o.pk %}">{% csrf_token %}
           <button type="submit" class="btn-papa verde"><i class="bi bi-bell-fill"></i> ¡Orden lista!</button>

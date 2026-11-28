@@ -217,12 +217,6 @@ button.nav-chip{cursor:pointer}
 }
 .total-num{font-family:'Lilita One',cursive;font-size:1.8rem;color:var(--oro)}
 
-/* ---------- Botón de sonido ---------- */
-.sonido-btn{
-  position:fixed;right:14px;bottom:14px;z-index:50;
-  font-size:.95rem;padding:.35rem .9rem;
-}
-
 /* ---------- Arranque y alerta de pedidos ---------- */
 .gate-alertas{
   position:fixed;inset:0;z-index:100;
@@ -248,15 +242,13 @@ button.nav-chip{cursor:pointer}
 .alerta-titulo{font-family:'Lilita One',cursive;font-size:clamp(2.2rem,8vw,4rem);letter-spacing:1px}
 .alerta-lista{
   font-family:'Lilita One',cursive;font-size:clamp(1.4rem,5vw,2.4rem);
-  white-space:pre-line;margin:1rem 0 1.8rem;max-height:40vh;overflow:auto;
+  margin:1rem 0 1.8rem;max-height:40vh;overflow:auto;
+  white-space:normal;width:100%;max-width:560px;
+  display:flex;flex-direction:column;gap:.8rem;
 }
 .alerta-pantalla .btn-papa{font-size:1.5rem;padding:.7rem 2.2rem}
 
 /* ---------- Filas de la alerta con su botón ---------- */
-.alerta-lista{
-  white-space:normal;width:100%;max-width:560px;
-  display:flex;flex-direction:column;gap:.8rem;
-}
 .alerta-fila{
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
   background:rgba(0,0,0,.28);border:3px solid var(--oro);border-radius:16px;
@@ -274,6 +266,7 @@ button.nav-chip{cursor:pointer}
 .obs-plato{
   display:block;font-size:.8rem;font-weight:800;color:var(--sangre);line-height:1.2;
 }
+
 /* ---------- Historial ---------- */
 .e-ENT{background:#6b5b53}
 .e-CAN{background:#3b3b3b}
@@ -305,3 +298,19 @@ button.nav-chip{cursor:pointer}
 /* ---------- Barras de ventas ---------- */
 .barra-fondo{background:rgba(58,29,16,.15);border-radius:999px;height:.7rem;margin-top:.3rem;min-width:90px}
 .barra{background:var(--sangre);height:100%;border-radius:999px}
+
+/* ---------- Orden modificada ---------- */
+.cambios{
+  background:#ffe3dd;border:3px solid var(--sangre);border-left-width:8px;border-radius:8px;
+  padding:.4rem .7rem;margin:.8rem 0 0;font-weight:700;font-size:.85rem;color:var(--sangre-osc);
+}
+
+/* ---------- Asignación a cocinero y alerta de cambios ---------- */
+.asignar{display:flex;gap:.5rem;align-items:center;flex:1 1 100%}
+.asignar .form-select{width:auto;flex:1;border-width:2px;font-size:.85rem;padding:.15rem .5rem}
+.alerta-info{text-align:left;flex:1}
+.alerta-detalle{
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;
+  color:var(--oro);margin-top:.2rem;line-height:1.2;
+}
+.alerta-fila.cambio{border-color:#fff}

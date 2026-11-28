@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -118,12 +119,16 @@ def cocina(request):
     if not puede_cocinar(request.user):
         raise PermissionDenied
     base = ordenes_base()
+    cocineros = []
+    if puede_administrar(request.user):
+        cocineros = get_user_model().objects.filter(groups__name='Cocineros').order_by('username')
     return render(request, 'pedidos/cocina.html', ctx(
         request,
         pendientes=base.filter(estado=Orden.Estado.PENDIENTE),
         preparacion=base.filter(estado=Orden.Estado.PREPARACION),
         listas=base.filter(estado=Orden.Estado.LISTO),
         alertas=es_de_grupo(request.user, 'Cocineros'),
+        cocineros=cocineros,
     ))
 
 
@@ -134,14 +139,16 @@ def tomar_orden(request, pk):
         raise PermissionDenied
     with transaction.atomic():
         orden = get_object_or_404(Orden.objects.select_for_update(), pk=pk)
-        if orden.estado == Orden.Estado.PENDIENTE:
+        if orden.estado != Orden.Estado.PENDIENTE:
+            messages.warning(request, f'La orden #{pk} ya fue tomada por otro cocinero.')
+        elif orden.cocinero_id and orden.cocinero_id != request.user.id:
+            nombre = orden.cocinero.get_full_name() or orden.cocinero.get_username()
+            messages.warning(request, f'La orden #{pk} está asignada a {nombre}.')
+        else:
             orden.estado = Orden.Estado.PREPARACION
             orden.cocinero = request.user
             orden.save()
-        else:
-            messages.warning(request, f'La orden #{pk} ya fue tomada por otro cocinero.')
     return redirect('cocina')
-
 
 @login_required
 @require_POST
@@ -503,3 +510,28 @@ def editar_orden(request, pk):
         orden=orden,
         datos={'tipo': orden.tipo, 'mesa': orden.mesa, 'observaciones': orden.observaciones},
     ))
+
+@login_required
+@require_POST
+def asignar_orden(request, pk):
+    if not puede_administrar(request.user):
+        raise PermissionDenied
+    with transaction.atomic():
+        orden = get_object_or_404(Orden.objects.select_for_update(), pk=pk)
+        if orden.estado != Orden.Estado.PENDIENTE:
+            messages.warning(request, f'La orden #{pk} ya no está pendiente: no se puede asignar.')
+            return redirect('cocina')
+
+        destino = request.POST.get('cocinero', '').strip()
+        if not destino:
+            orden.cocinero = None
+            orden.save()
+            messages.info(request, f'Orden #{pk} sin asignar: cualquier cocinero puede tomarla.')
+        elif destino.isdigit():
+            cocinero = get_object_or_404(
+                get_user_model(), pk=int(destino), groups__name='Cocineros'
+            )
+            orden.cocinero = cocinero
+            orden.save()
+            messages.success(request, f'Orden #{pk} asignada a {cocinero.get_username()}.')
+    return redirect('cocina')

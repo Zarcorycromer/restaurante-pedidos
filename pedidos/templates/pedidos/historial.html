@@ -44,7 +44,9 @@
                 {% for d in o.detalles.all %}{{ d.cantidad }}× {{ d.producto.nombre }}{% if d.observacion %} <em>({{ d.observacion }})</em>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
                 {% if o.observaciones %}<div class="obs-plato"><i class="bi bi-sticky-fill"></i> {{ o.observaciones }}</div>{% endif %}
               </td>
-              <td>{% if o.estado == 'ENT' %}<strong>${{ o.total|floatformat:2 }}</strong>{% else %}—{% endif %}</td>
+              <td>{% if o.estado == 'ENT' %}<strong>${{ o.total|floatformat:2 }}</strong>
+                {% if es_mesero or es_admin %}<a href="{% url 'cuenta' o.pk %}" target="_blank" class="btn-papa gris sm ms-1" title="Imprimir cuenta"><i class="bi bi-printer-fill"></i></a>{% endif %}
+              {% else %}—{% endif %}</td>
               <td>
                 <span class="estado e-{{ o.estado }}">{{ o.get_estado_display }}</span>
                 {% if o.estado == 'CAN' and o.motivo_cancelacion %}<div class="obs-plato">{{ o.motivo_cancelacion }}</div>{% endif %}

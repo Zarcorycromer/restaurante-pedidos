@@ -1,0 +1,95 @@
+{% extends 'pedidos/base.html' %}
+{% block titulo %}Ventas · Casa Roja{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <h1 class="titulo-pagina"><i class="bi bi-graph-up-arrow"></i> Ventas</h1>
+  <form method="get" class="d-flex flex-wrap align-items-center gap-2 m-0">
+    <input type="date" name="desde" class="form-control" style="width:auto" value="{{ desde|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}">
+    <input type="date" name="hasta" class="form-control" style="width:auto" value="{{ hasta|date:'Y-m-d' }}" max="{{ hoy|date:'Y-m-d' }}">
+    <button type="submit" class="btn-papa oro sm"><i class="bi bi-search"></i> Ver</button>
+  </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn-papa gris sm" href="?desde={{ hoy|date:'Y-m-d' }}&hasta={{ hoy|date:'Y-m-d' }}">Hoy</a>
+  <a class="btn-papa gris sm" href="?desde={{ hace7|date:'Y-m-d' }}&hasta={{ hoy|date:'Y-m-d' }}">Últimos 7 días</a>
+  <a class="btn-papa gris sm" href="?desde={{ inicio_mes|date:'Y-m-d' }}&hasta={{ hoy|date:'Y-m-d' }}">Este mes</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="resumen"><div class="resumen-num">${{ total|floatformat:2 }}</div>Vendido</div></div>
+  <div class="col-6 col-md-3"><div class="resumen"><div class="resumen-num">{{ n_ordenes }}</div>Órdenes entregadas</div></div>
+  <div class="col-6 col-md-3"><div class="resumen"><div class="resumen-num">${{ promedio|floatformat:2 }}</div>Promedio por orden</div></div>
+  <div class="col-6 col-md-3"><div class="resumen"><div class="resumen-num">{{ n_canceladas }}</div>Canceladas</div></div>
+</div>
+
+{% if n_ordenes %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="tablero h-100">
+        <h2 class="titulo"><i class="bi bi-people-fill"></i> Por mesero</h2>
+        <table class="table align-middle tabla-historial mb-0">
+          <thead><tr><th>Mesero</th><th class="text-end">Órdenes</th><th class="text-end">Vendido</th></tr></thead>
+          <tbody>
+            {% for m in por_mesero %}
+              <tr>
+                <td>
+                  {{ m.mesero }}
+                  <div class="barra-fondo"><div class="barra" style="width:{{ m.pct }}%"></div></div>
+                </td>
+                <td class="text-end">{{ m.ordenes }}</td>
+                <td class="text-end"><strong>${{ m.total|floatformat:2 }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="tablero h-100">
+        <h2 class="titulo"><i class="bi bi-trophy-fill"></i> Platos más vendidos</h2>
+        <table class="table align-middle tabla-historial mb-0">
+          <thead><tr><th>Plato</th><th class="text-end">Cant.</th><th class="text-end">Vendido</th></tr></thead>
+          <tbody>
+            {% for p in top_platos %}
+              <tr>
+                <td>{{ p.plato }}</td>
+                <td class="text-end">{{ p.cant }}</td>
+                <td class="text-end"><strong>${{ p.total|floatformat:2 }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="tablero">
+        <h2 class="titulo"><i class="bi bi-calendar3"></i> Por día</h2>
+        <div class="table-responsive">
+          <table class="table align-middle tabla-historial mb-0">
+            <thead><tr><th>Día</th><th class="text-end">Órdenes</th><th class="text-end">Vendido</th></tr></thead>
+            <tbody>
+              {% for d in por_dia %}
+                <tr>
+                  <td>{{ d.dia|date:"d/m/Y" }}</td>
+                  <td class="text-end">{{ d.ordenes }}</td>
+                  <td class="text-end"><strong>${{ d.total|floatformat:2 }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="tablero text-center py-5">
+    <i class="bi bi-journal-x" style="font-size:3rem;color:var(--sangre)"></i>
+    <h2 class="titulo mt-2">Sin ventas en estas fechas</h2>
+    <p class="fw-bold mb-0">Solo cuentan las órdenes entregadas.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -44,6 +44,9 @@
   {% endif %}
 
   <div class="acciones">
+    {% if rol == 'mesero' %}
+      <a class="btn-papa gris sm" href="{% url 'cuenta' o.pk %}" target="_blank"><i class="bi bi-printer-fill"></i> cuenta</a>
+    {% endif %}
     {% if rol == 'cocina' %}
       {% if o.estado == 'PEN' %}
         <form method="post" action="{% url 'tomar_orden' o.pk %}">{% csrf_token %}

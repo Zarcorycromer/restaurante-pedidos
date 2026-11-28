@@ -2,9 +2,10 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from django.db.models import Prefetch, Q
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Prefetch, Q, Sum
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -287,3 +288,79 @@ def disponibilidad(request):
         raise PermissionDenied
     categorias = Categoria.objects.prefetch_related('productos')
     return render(request, 'pedidos/disponibilidad.html', ctx(request, categorias=categorias))
+
+def leer_fecha(texto, defecto):
+    try:
+        return datetime.strptime(texto, '%Y-%m-%d').date()
+    except ValueError:
+        return defecto
+
+
+def con_porcentaje(filas, clave='total'):
+    filas = list(filas)
+    mayor = max((f[clave] for f in filas), default=0)
+    for f in filas:
+        f['pct'] = int(f[clave] * 100 / mayor) if mayor else 0
+    return filas
+
+
+@login_required
+def cuenta(request, pk):
+    if not (puede_servir(request.user) or puede_administrar(request.user)):
+        raise PermissionDenied
+    orden = get_object_or_404(ordenes_base(), pk=pk)
+    return render(request, 'pedidos/cuenta.html', ctx(request, o=orden))
+
+
+@login_required
+def ventas(request):
+    if not puede_administrar(request.user):
+        raise PermissionDenied
+
+    hoy = timezone.localdate()
+    desde = leer_fecha(request.GET.get('desde', ''), hoy)
+    hasta = leer_fecha(request.GET.get('hasta', ''), hoy)
+    if desde > hasta:
+        desde, hasta = hasta, desde
+
+    importe = ExpressionWrapper(
+        F('cantidad') * F('precio_unitario'),
+        output_field=DecimalField(max_digits=12, decimal_places=2),
+    )
+    detalles = DetalleOrden.objects.filter(
+        orden__estado=Orden.Estado.ENTREGADO,
+        orden__creada__date__range=(desde, hasta),
+    )
+    ordenes = Orden.objects.filter(creada__date__range=(desde, hasta))
+    n_ordenes = ordenes.filter(estado=Orden.Estado.ENTREGADO).count()
+    n_canceladas = ordenes.filter(estado=Orden.Estado.CANCELADO).count()
+
+    total = detalles.aggregate(t=Sum(importe))['t'] or 0
+    promedio = total / n_ordenes if n_ordenes else 0
+
+    por_mesero = con_porcentaje(
+        detalles.values(mesero=F('orden__mesero__username'))
+        .annotate(total=Sum(importe), ordenes=Count('orden', distinct=True))
+        .order_by('-total')
+    )
+    por_dia = list(
+        detalles.annotate(dia=TruncDate('orden__creada'))
+        .values('dia')
+        .annotate(total=Sum(importe), ordenes=Count('orden', distinct=True))
+        .order_by('-dia')
+    )
+    top_platos = list(
+        detalles.values(plato=F('producto__nombre'))
+        .annotate(cant=Sum('cantidad'), total=Sum(importe))
+        .order_by('-cant', 'plato')[:10]
+    )
+
+    return render(request, 'pedidos/ventas.html', ctx(
+        request,
+        desde=desde, hasta=hasta, hoy=hoy,
+        hace7=hoy - timedelta(days=6),
+        inicio_mes=hoy.replace(day=1),
+        total=total, promedio=promedio,
+        n_ordenes=n_ordenes, n_canceladas=n_canceladas,
+        por_mesero=por_mesero, por_dia=por_dia, top_platos=top_platos,
+    ))

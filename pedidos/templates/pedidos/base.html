@@ -22,6 +22,7 @@
       <div class="d-flex align-items-center gap-2 flex-wrap">
         {% if es_mesero %}<a class="nav-chip" href="{% url 'mesero' %}"><i class="bi bi-people-fill"></i> Salón</a>{% endif %}
         {% if es_cocinero %}<a class="nav-chip" href="{% url 'cocina' %}"><i class="bi bi-fire"></i> Cocina</a>{% endif %}
+                {% if es_admin %}<a class="nav-chip" href="{% url 'ventas' %}"><i class="bi bi-graph-up-arrow"></i> Ventas</a>{% endif %}
         {% if es_admin %}<a class="nav-chip" href="{% url 'menu_admin' %}"><i class="bi bi-journal-richtext"></i> Menú</a>{% endif %}
         {% if es_cocinero and not es_admin %}<a class="nav-chip" href="{% url 'disponibilidad' %}"><i class="bi bi-slash-circle-fill"></i> Agotados</a>{% endif %}
         {% if es_mesero or es_cocinero %}<a class="nav-chip" href="{% url 'historial' %}"><i class="bi bi-clock-history"></i> Historial</a>{% endif %}

@@ -53,6 +53,7 @@ class Orden(models.Model):
     estado = models.CharField(max_length=3, choices=Estado.choices, default=Estado.PENDIENTE)
     observaciones = models.TextField(blank=True)
     motivo_cancelacion = models.CharField(max_length=200, blank=True)
+    cambios = models.TextField(blank=True)
     creada = models.DateTimeField(auto_now_add=True)
     actualizada = models.DateTimeField(auto_now=True)
 

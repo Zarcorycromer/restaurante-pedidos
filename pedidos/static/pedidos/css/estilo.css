@@ -301,3 +301,7 @@ button.nav-chip{cursor:pointer}
 .fila-menu.agotado .estado{text-decoration:none;margin-left:.4rem}
 .form-check-input{border:3px solid var(--madera);width:1.4rem;height:1.4rem}
 .form-check-input:checked{background-color:var(--sangre);border-color:var(--sangre-osc)}
+
+/* ---------- Barras de ventas ---------- */
+.barra-fondo{background:rgba(58,29,16,.15);border-radius:999px;height:.7rem;margin-top:.3rem;min-width:90px}
+.barra{background:var(--sangre);height:100%;border-radius:999px}

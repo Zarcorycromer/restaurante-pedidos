@@ -22,6 +22,10 @@
     {% if o.cocinero %}<br><i class="bi bi-fire"></i> Cocinero: {{ o.cocinero.get_full_name|default:o.cocinero.username }}{% endif %}
   </div>
 
+  {% if o.cambios %}
+    <div class="cambios"><strong><i class="bi bi-exclamation-triangle-fill"></i> ORDEN MODIFICADA</strong><br>{{ o.cambios|linebreaksbr }}</div>
+  {% endif %}
+
   <ul class="platos">
     {% for d in o.detalles.all %}
       <li class="plato {% if d.estado == 'LIS' %}listo{% endif %}">
@@ -45,8 +49,14 @@
 
   <div class="acciones">
     {% if rol == 'mesero' %}
-      <a class="btn-papa gris sm" href="{% url 'cuenta' o.pk %}" target="_blank"><i class="bi bi-printer-fill"></i> cuenta</a>
+      {% if o.estado == 'PEN' or o.estado == 'PRE' %}
+        {% if o.mesero_id == user.id or es_admin %}
+          <a class="btn-papa oro sm" href="{% url 'editar_orden' o.pk %}"><i class="bi bi-pencil-square"></i> Editar</a>
+        {% endif %}
+      {% endif %}
+      <a class="btn-papa gris sm" href="{% url 'cuenta' o.pk %}" target="_blank"><i class="bi bi-printer-fill"></i> Cuenta</a>
     {% endif %}
+
     {% if rol == 'cocina' %}
       {% if o.estado == 'PEN' %}
         <form method="post" action="{% url 'tomar_orden' o.pk %}">{% csrf_token %}

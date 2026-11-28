@@ -9,11 +9,14 @@
   const accionIcono = objetivo === 'PEN' ? 'bi-hand-index-thumb-fill' : 'bi-check2-circle';
   const selector = '[data-orden][data-estado="' + objetivo + '"]';
   const tituloOriginal = document.title;
+  const conAlertas = zona.dataset.alertas !== '0';
 
   let ctx = null;
-  try {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-  } catch (e) {}
+  if (conAlertas) {
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {}
+  }
 
   function sonando() {
     return ctx && ctx.state === 'running';
@@ -247,7 +250,7 @@
       if (!items.length) cerrarAlerta(); else dibujarAlerta();
     }
 
-    if (aviso.length) mostrarAlerta(aviso);
+      if (aviso.length && conAlertas) mostrarAlerta(aviso);
   }
 
   async function revisar() {

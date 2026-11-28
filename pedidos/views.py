@@ -24,6 +24,9 @@ def puede_servir(user):
 def puede_administrar(user):
     return user.is_superuser or user.groups.filter(name='Administradores').exists()
 
+def es_de_grupo(user, nombre):
+    return user.groups.filter(name=nombre).exists()
+
 
 def ctx(request, **extra):
     extra['es_mesero'] = puede_servir(request.user)
@@ -39,7 +42,9 @@ def ordenes_base():
 @login_required
 def inicio(request):
     user = request.user
-    if puede_cocinar(user) and not user.is_superuser:
+    if puede_administrar(user):
+        return redirect('ventas')
+    if puede_cocinar(user):
         return redirect('cocina')
     if puede_servir(user):
         return redirect('mesero')
@@ -53,7 +58,9 @@ def mesero(request):
     ordenes = ordenes_base().exclude(
         estado__in=[Orden.Estado.ENTREGADO, Orden.Estado.CANCELADO]
     )
-    return render(request, 'pedidos/mesero.html', ctx(request, ordenes=ordenes))
+    return render(request, 'pedidos/mesero.html', ctx(
+        request, ordenes=ordenes, alertas=es_de_grupo(request.user, 'meseros')
+    ))
 
 
 @login_required
@@ -116,6 +123,7 @@ def cocina(request):
         pendientes=base.filter(estado=Orden.Estado.PENDIENTE),
         preparacion=base.filter(estado=Orden.Estado.PREPARACION),
         listas=base.filter(estado=Orden.Estado.LISTO),
+        alertas=es_de_grupo(request.user, 'Cocineros'),
     ))
 
 
@@ -363,4 +371,135 @@ def ventas(request):
         total=total, promedio=promedio,
         n_ordenes=n_ordenes, n_canceladas=n_canceladas,
         por_mesero=por_mesero, por_dia=por_dia, top_platos=top_platos,
+    ))
+
+@login_required
+def editar_orden(request, pk):
+    user = request.user
+    editables = (Orden.Estado.PENDIENTE, Orden.Estado.PREPARACION)
+    orden = get_object_or_404(ordenes_base(), pk=pk)
+
+    if not (puede_administrar(user) or (puede_servir(user) and orden.mesero_id == user.id)):
+        raise PermissionDenied
+    if orden.estado not in editables:
+        messages.warning(request, f'La orden #{pk} ya no se puede modificar.')
+        return redirect('inicio')
+
+    if request.method == 'POST':
+        with transaction.atomic():
+            orden = get_object_or_404(Orden.objects.select_for_update(), pk=pk)
+            if orden.estado not in editables:
+                messages.warning(request, f'La orden #{pk} ya no se puede modificar.')
+                return redirect('inicio')
+
+            en_prep = orden.estado == Orden.Estado.PREPARACION
+            actuales = {d.producto_id: d for d in orden.detalles.select_related('producto')}
+            productos = Producto.objects.filter(Q(disponible=True) | Q(id__in=list(actuales)))
+
+            crear, actualizar, quitar, cambios = [], [], [], []
+            total_platos = 0
+            error = ''
+
+            for p in productos:
+                try:
+                    cant = int(request.POST.get(f'cant_{p.id}', 0))
+                except ValueError:
+                    cant = 0
+                cant = max(0, min(cant, 99))
+                obs = request.POST.get(f'obs_{p.id}', '').strip()[:200]
+                d = actuales.get(p.id)
+
+                if d is None:
+                    if cant > 0:
+                        crear.append(DetalleOrden(
+                            orden=orden, producto=p, cantidad=cant,
+                            observacion=obs, precio_unitario=p.precio,
+                        ))
+                        cambios.append(f'+{cant} {p.nombre}')
+                        total_platos += cant
+                    continue
+
+                if cant < d.cantidad and en_prep:
+                    error = f'«{p.nombre}» ya está en preparación: no se puede quitar ni bajar la cantidad.'
+                    break
+                if cant == 0:
+                    quitar.append(d)
+                    cambios.append(f'quitó {p.nombre}')
+                    continue
+
+                total_platos += cant
+                tocado = False
+                if cant != d.cantidad:
+                    dif = cant - d.cantidad
+                    cambios.append(f'{dif:+d} {p.nombre}')
+                    if dif > 0 and d.estado == DetalleOrden.Estado.LISTO:
+                        d.estado = DetalleOrden.Estado.PENDIENTE
+                    d.cantidad = cant
+                    tocado = True
+                if obs != d.observacion:
+                    cambios.append(f'nota de {p.nombre}: {obs or "sin nota"}')
+                    d.observacion = obs
+                    tocado = True
+                if tocado:
+                    actualizar.append(d)
+
+            tipo = request.POST.get('tipo', orden.tipo)
+            if tipo not in Orden.Tipo.values:
+                tipo = orden.tipo
+            mesa = request.POST.get('mesa', '').strip()[:20] if tipo == Orden.Tipo.MESA else ''
+            nota = request.POST.get('observaciones', '').strip()
+
+            if not error and tipo == Orden.Tipo.MESA and not mesa:
+                error = 'Escribe el número de mesa.'
+            if not error and total_platos == 0:
+                error = 'La orden no puede quedar vacía. Si no va, cancélala.'
+            if error:
+                messages.error(request, error)
+                return redirect('editar_orden', pk=pk)
+
+            if tipo != orden.tipo or mesa != orden.mesa:
+                cambios.append('ahora es para llevar' if tipo == Orden.Tipo.LLEVAR else f'ahora es mesa {mesa}')
+            if nota != orden.observaciones:
+                cambios.append('nota general actualizada')
+            if not cambios:
+                messages.info(request, 'No hiciste cambios.')
+                return redirect('mesero')
+
+            if quitar:
+                DetalleOrden.objects.filter(pk__in=[d.pk for d in quitar]).delete()
+            for d in actualizar:
+                d.save()
+            if crear:
+                DetalleOrden.objects.bulk_create(crear)
+
+            hora = timezone.localtime().strftime('%H:%M')
+            linea = f'{hora} · {user.get_username()}: ' + '; '.join(cambios)
+            orden.cambios = (orden.cambios + '\n' + linea).strip()
+            orden.tipo = tipo
+            orden.mesa = mesa
+            orden.observaciones = nota
+            orden.save()
+
+        messages.success(request, f'Orden #{pk} modificada. La cocina verá los cambios.')
+        return redirect('mesero')
+
+    actuales = {d.producto_id: d for d in orden.detalles.all()}
+    en_prep = orden.estado == Orden.Estado.PREPARACION
+    categorias = list(Categoria.objects.prefetch_related(
+        Prefetch('productos', queryset=Producto.objects.filter(
+            Q(disponible=True) | Q(id__in=list(actuales))
+        ))
+    ))
+    for c in categorias:
+        for p in c.productos.all():
+            d = actuales.get(p.id)
+            p.cant_actual = d.cantidad if d else 0
+            p.obs_actual = d.observacion if d else ''
+            p.cant_min = d.cantidad if (d and en_prep) else 0
+
+    return render(request, 'pedidos/nueva_orden.html', ctx(
+        request,
+        categorias=categorias,
+        orden=orden,
+        datos={'tipo': orden.tipo, 'mesa': orden.mesa, 'observaciones': orden.observaciones},
     ))

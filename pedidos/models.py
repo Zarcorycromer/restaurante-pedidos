@@ -1,0 +1,87 @@
+from django.conf import settings
+from django.db import models
+
+
+class Categoria(models.Model):
+    nombre = models.CharField(max_length=60)
+    icono = models.CharField(
+        max_length=40, default='bi-egg-fried',
+        help_text='Nombre de icono de Bootstrap Icons, ej: bi-cup-hot'
+    )
+
+    class Meta:
+        ordering = ['nombre']
+
+    def __str__(self):
+        return self.nombre
+
+
+class Producto(models.Model):
+    categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, related_name='productos')
+    nombre = models.CharField(max_length=100)
+    precio = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    disponible = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['categoria', 'nombre']
+
+    def __str__(self):
+        return self.nombre
+
+
+class Orden(models.Model):
+    class Estado(models.TextChoices):
+        PENDIENTE = 'PEN', 'Pendiente'
+        PREPARACION = 'PRE', 'En preparación'
+        LISTO = 'LIS', 'Listo'
+        ENTREGADO = 'ENT', 'Entregado'
+        CANCELADO = 'CAN', 'Cancelado'
+
+    class Tipo(models.TextChoices):
+        MESA = 'MES', 'En mesa'
+        LLEVAR = 'LLE', 'Para llevar'
+
+    mesa = models.CharField(max_length=20, blank=True)
+    tipo = models.CharField(max_length=3, choices=Tipo.choices, default=Tipo.MESA)
+    mesero = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='ordenes_registradas'
+    )
+    cocinero = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='ordenes_preparadas'
+    )
+    estado = models.CharField(max_length=3, choices=Estado.choices, default=Estado.PENDIENTE)
+    observaciones = models.TextField(blank=True)
+    motivo_cancelacion = models.CharField(max_length=200, blank=True)
+    creada = models.DateTimeField(auto_now_add=True)
+    actualizada = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['creada']
+
+    def __str__(self):
+        return f'Orden #{self.pk} - {self.mesa or self.get_tipo_display()}'
+
+    @property
+    def total(self):
+        return sum(d.subtotal for d in self.detalles.all())
+
+
+class DetalleOrden(models.Model):
+    class Estado(models.TextChoices):
+        PENDIENTE = 'PEN', 'Pendiente'
+        LISTO = 'LIS', 'Listo'
+
+    orden = models.ForeignKey(Orden, on_delete=models.CASCADE, related_name='detalles')
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    cantidad = models.PositiveIntegerField(default=1)
+    observacion = models.CharField(max_length=200, blank=True)
+    precio_unitario = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    estado = models.CharField(max_length=3, choices=Estado.choices, default=Estado.PENDIENTE)
+
+    def __str__(self):
+        return f'{self.cantidad} x {self.producto.nombre}'
+
+    @property
+    def subtotal(self):
+        return self.cantidad * self.precio_unitario

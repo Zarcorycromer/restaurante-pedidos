@@ -1,0 +1,38 @@
+{% extends 'pedidos/base.html' %}
+{% block titulo %}Agotados · Casa Roja{% endblock %}
+
+{% block contenido %}
+<div class="mb-3">
+  <h1 class="titulo-pagina"><i class="bi bi-slash-circle-fill"></i> Agotados</h1>
+</div>
+<p class="fw-bold">Marca lo que se acabó. Desaparece al instante de «Nueva orden» para los meseros.</p>
+
+{% for c in categorias %}
+  {% if c.productos.all %}
+    <h2 class="categoria-titulo"><i class="bi {{ c.icono }}"></i> {{ c.nombre }}</h2>
+    <div class="tablero mb-3">
+      {% for p in c.productos.all %}
+        <div class="fila-menu {% if not p.disponible %}agotado{% endif %}">
+          <div class="fila-nombre">
+            {{ p.nombre }}
+            {% if not p.disponible %}<span class="estado e-CAN">Agotado</span>{% endif %}
+          </div>
+          <form method="post" action="{% url 'producto_alternar' p.pk %}" class="m-0">
+            {% csrf_token %}
+            <input type="hidden" name="volver" value="disp">
+            {% if p.disponible %}
+              <button type="submit" class="btn-papa sm"><i class="bi bi-slash-circle-fill"></i> Marcar agotado</button>
+            {% else %}
+              <button type="submit" class="btn-papa verde sm"><i class="bi bi-check-circle-fill"></i> Ya hay</button>
+            {% endif %}
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% empty %}
+  <div class="tablero text-center py-5">
+    <h2 class="titulo">Aún no hay platos en el menú</h2>
+  </div>
+{% endfor %}
+{% endblock %}

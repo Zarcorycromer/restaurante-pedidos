@@ -1,0 +1,45 @@
+{% extends 'pedidos/base.html' %}
+{% block titulo %}Cocina · Casa Roja{% endblock %}
+
+{% block contenido %}
+<div id="vivo" data-sonar="PEN">
+  <div class="mb-4">
+    <h1 class="titulo-pagina"><i class="bi bi-fire"></i> Cocina</h1>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="columna">
+        <div class="riel"><span><i class="bi bi-inbox-fill"></i> Pendientes</span><span class="contador">{{ pendientes|length }}</span></div>
+        {% for o in pendientes %}
+          {% include 'pedidos/_ticket.html' with o=o rol='cocina' %}
+        {% empty %}
+          <p class="vacio">Sin pedidos nuevos</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="columna">
+        <div class="riel"><span><i class="bi bi-fire"></i> En preparación</span><span class="contador">{{ preparacion|length }}</span></div>
+        {% for o in preparacion %}
+          {% include 'pedidos/_ticket.html' with o=o rol='cocina' %}
+        {% empty %}
+          <p class="vacio">Nada en el fuego</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="columna">
+        <div class="riel"><span><i class="bi bi-bell-fill"></i> Listos</span><span class="contador">{{ listas|length }}</span></div>
+        {% for o in listas %}
+          {% include 'pedidos/_ticket.html' with o=o rol='cocina' %}
+        {% empty %}
+          <p class="vacio">Sin órdenes listas</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

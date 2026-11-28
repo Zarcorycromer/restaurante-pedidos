@@ -1,0 +1,303 @@
+:root{
+  --sangre:#8a0b0b;
+  --sangre-osc:#5c0606;
+  --sangre-claro:#b3201f;
+  --crema:#f7ecd4;
+  --papel:#fffaf0;
+  --madera:#3a1d10;
+  --oro:#e3a72f;
+  --verde:#2f7d32;
+}
+
+body{
+  font-family:'Nunito',sans-serif;
+  color:var(--madera);
+  min-height:100vh;
+  background-color:#f7ecd4;
+  background-image:
+    linear-gradient(90deg, rgba(138,11,11,.55) 50%, transparent 50%),
+    linear-gradient(rgba(138,11,11,.55) 50%, transparent 50%);
+  background-size:64px 64px;
+  background-attachment:fixed;
+  padding-bottom:3rem;
+}
+
+/* ---------- Toldo ---------- */
+.toldo{
+  position:relative;
+  background:repeating-linear-gradient(90deg,var(--sangre) 0 48px,var(--crema) 48px 96px);
+  border-bottom:6px solid var(--sangre-osc);
+  padding:.8rem 0;
+  margin-bottom:3.2rem;
+  z-index:5;
+}
+.toldo::after{
+  content:"";
+  position:absolute;left:0;right:0;bottom:-30px;height:24px;
+  background:
+    radial-gradient(circle at 24px 0,var(--sangre) 23px,transparent 24px) 0 0/96px 24px repeat-x,
+    radial-gradient(circle at 72px 0,var(--crema) 23px,transparent 24px) 0 0/96px 24px repeat-x;
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.25));
+}
+.letrero{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:var(--madera);color:var(--crema);
+  font-family:'Lilita One',cursive;font-size:1.7rem;letter-spacing:1px;
+  padding:.2rem 1.4rem;border:4px solid var(--oro);border-radius:14px;
+  box-shadow:0 5px 0 rgba(0,0,0,.4);
+}
+.letrero:hover{color:var(--oro)}
+.nav-chip{
+  background:var(--madera);color:var(--crema);
+  border:3px solid #1f0e07;border-radius:999px;
+  padding:.25rem .95rem;font-weight:800;text-decoration:none;
+  box-shadow:0 3px 0 rgba(0,0,0,.35);
+}
+a.nav-chip:hover,button.nav-chip:hover{background:var(--sangre-osc);color:#fff}
+button.nav-chip{cursor:pointer}
+
+/* ---------- Títulos y paneles ---------- */
+.titulo-pagina{
+  display:inline-block;background:var(--madera);color:var(--crema);
+  font-family:'Lilita One',cursive;font-size:2rem;letter-spacing:1px;
+  padding:.2rem 1.6rem;border:4px solid var(--oro);border-radius:14px;
+  box-shadow:0 5px 0 rgba(0,0,0,.4);margin:0;
+}
+.titulo{font-family:'Lilita One',cursive;color:var(--sangre);letter-spacing:.5px}
+.tablero{
+  background:var(--papel);border:5px solid var(--madera);border-radius:18px;
+  box-shadow:0 8px 0 rgba(58,29,16,.45);padding:1.4rem;
+}
+.etq{font-weight:800;margin-bottom:.25rem;display:block}
+.form-control,.form-select{
+  border:3px solid var(--madera);border-radius:12px;background:#fff;font-weight:700;
+}
+.form-control:focus,.form-select:focus{
+  border-color:var(--sangre);box-shadow:0 0 0 .2rem rgba(138,11,11,.25);
+}
+.alert{border:3px solid var(--madera);border-radius:14px;font-weight:800}
+.medallon{
+  width:90px;height:90px;margin:-3.4rem auto 1rem;border-radius:50%;
+  background:var(--sangre);color:var(--crema);border:5px solid var(--oro);
+  display:flex;align-items:center;justify-content:center;font-size:2.6rem;
+  box-shadow:0 5px 0 rgba(0,0,0,.4);
+}
+
+/* ---------- Botones ---------- */
+.btn-papa{
+  --borde:var(--sangre-osc);
+  font-family:'Lilita One',cursive;font-size:1.1rem;letter-spacing:.5px;
+  color:#fff;background:var(--sangre-claro);
+  border:3px solid var(--borde);border-radius:12px;
+  padding:.45rem 1.1rem;box-shadow:0 5px 0 var(--borde);
+  transition:transform .08s,box-shadow .08s;
+  text-decoration:none;display:inline-block;cursor:pointer;
+}
+.btn-papa:hover{color:#fff;filter:brightness(1.1)}
+.btn-papa:active{transform:translateY(4px);box-shadow:0 1px 0 var(--borde)}
+.btn-papa.oro{--borde:#8a5d0a;background:var(--oro);color:var(--madera)}
+.btn-papa.oro:hover{color:var(--madera)}
+.btn-papa.verde{--borde:#1b4d1e;background:var(--verde)}
+.btn-papa.gris{--borde:#2e2521;background:#6b5b53}
+.btn-papa.sm{font-size:.9rem;padding:.25rem .8rem}
+
+/* ---------- Tickets ---------- */
+.ticket{
+  position:relative;background:var(--papel);
+  border-top:10px solid var(--sangre);
+  border-radius:6px 6px 0 0;
+  padding:.9rem 1rem 1rem;margin-bottom:36px;
+  box-shadow:0 4px 0 rgba(0,0,0,.3);
+}
+.ticket.pen{border-top-color:var(--sangre-claro)}
+.ticket.pre{border-top-color:var(--oro)}
+.ticket.lis{border-top-color:var(--verde)}
+.ticket::after{
+  content:"";position:absolute;left:0;right:0;bottom:-16px;height:16px;
+  background:
+    linear-gradient(-45deg,transparent 8px,var(--papel) 0),
+    linear-gradient(45deg,transparent 8px,var(--papel) 0);
+  background-size:16px 16px;background-position:left bottom;
+}
+.ticket-num{font-family:'Lilita One',cursive;font-size:2rem;line-height:1;color:var(--sangre)}
+.etiqueta{
+  display:inline-block;background:var(--madera);color:var(--crema);
+  font-weight:800;padding:.1rem .7rem;border-radius:8px;
+}
+.hora{font-size:.8rem;font-weight:700;opacity:.75;margin-top:.2rem}
+.estado{
+  display:inline-block;font-family:'Lilita One',cursive;font-size:.85rem;
+  padding:.1rem .8rem;border-radius:999px;color:#fff;border:2px solid rgba(0,0,0,.35);
+}
+.e-PEN{background:var(--sangre-claro)}
+.e-PRE{background:#c98a0c}
+.e-LIS{background:var(--verde)}
+.quien{font-size:.85rem;font-weight:700;margin-top:.5rem}
+.platos{list-style:none;padding:0;margin:.8rem 0}
+.plato{
+  display:flex;align-items:center;gap:.5rem;padding:.35rem 0;
+  border-bottom:2px dotted rgba(58,29,16,.3);font-weight:700;
+}
+.plato form{margin-left:auto}
+.cant{font-family:'Lilita One',cursive;color:var(--sangre);font-size:1.15rem}
+.plato.listo .nombre{text-decoration:line-through;opacity:.55}
+.check{
+  width:2rem;height:2rem;border-radius:8px;border:3px solid var(--madera);
+  background:#fff;color:transparent;padding:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.check:hover{color:#bbb}
+.check.on{background:var(--verde);border-color:#1b4d1e;color:#fff}
+.nota{
+  background:#fff3b0;border-left:6px solid var(--oro);border-radius:6px;
+  padding:.4rem .7rem;font-weight:700;font-size:.9rem;margin-bottom:.8rem;
+}
+.acciones{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.aviso-listo{
+  background:var(--verde);color:#fff;font-family:'Lilita One',cursive;
+  text-align:center;border-radius:8px;padding:.3rem;margin-bottom:.7rem;
+  animation:pulso 1.4s infinite;
+}
+@keyframes pulso{50%{transform:scale(1.03)}}
+
+/* ---------- Cocina ---------- */
+.columna{
+  background:rgba(58,29,16,.92);border:4px solid #1f0e07;border-radius:18px;
+  padding:0 1rem 1rem;min-height:60vh;box-shadow:0 8px 0 rgba(0,0,0,.35);
+}
+.riel{
+  margin:0 -1rem 1.4rem;padding:.55rem 1rem;
+  background:linear-gradient(#e3e3e3,#9a9a9a 55%,#6f6f6f);
+  border-radius:14px 14px 4px 4px;
+  font-family:'Lilita One',cursive;font-size:1.3rem;color:var(--madera);
+  display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);
+}
+.contador{
+  background:var(--sangre);color:var(--crema);border-radius:999px;
+  min-width:2rem;height:2rem;display:inline-flex;align-items:center;
+  justify-content:center;font-size:1rem;
+}
+.vacio{color:rgba(247,236,212,.75);text-align:center;padding:2rem 0;font-weight:800}
+
+/* ---------- Nueva orden ---------- */
+.categoria-titulo{
+  display:inline-block;background:var(--sangre);color:var(--crema);
+  font-family:'Lilita One',cursive;font-size:1.5rem;letter-spacing:1px;
+  padding:.2rem 1.6rem;border:3px solid var(--sangre-osc);border-radius:10px;
+  box-shadow:0 4px 0 var(--sangre-osc);margin:1.4rem 0 .9rem;
+}
+.plato-card{
+  background:var(--papel);border:4px solid var(--madera);border-radius:16px;
+  padding:.9rem .6rem;text-align:center;height:100%;
+  box-shadow:0 5px 0 rgba(58,29,16,.4);transition:background .15s,border-color .15s;
+}
+.plato-card.activo{border-color:var(--sangre);background:#ffe3dd}
+.plato-card .icono{font-size:2.4rem;color:var(--sangre)}
+.nombre-plato{font-weight:800;line-height:1.2;min-height:2.4em;margin:.3rem 0}
+.precio{font-family:'Lilita One',cursive;color:var(--sangre);font-size:1.4rem}
+.cantidad{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.5rem}
+.cantidad input{
+  width:3.3rem;text-align:center;font-family:'Lilita One',cursive;font-size:1.3rem;
+  border:3px solid var(--madera);border-radius:10px;background:#fff;padding:.1rem 0;
+}
+.mas-menos{
+  width:2.4rem;height:2.4rem;border-radius:50%;
+  border:3px solid var(--sangre-osc);background:var(--sangre-claro);color:#fff;
+  font-family:'Lilita One',cursive;font-size:1.4rem;line-height:1;
+  box-shadow:0 3px 0 var(--sangre-osc);cursor:pointer;
+}
+.mas-menos:active{transform:translateY(3px);box-shadow:none}
+.barra-total{
+  position:sticky;bottom:12px;z-index:10;
+  background:var(--madera);color:var(--crema);border:4px solid var(--oro);
+  border-radius:16px;padding:.7rem 1.2rem;
+  display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between;align-items:center;
+  font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.4);
+}
+.total-num{font-family:'Lilita One',cursive;font-size:1.8rem;color:var(--oro)}
+
+/* ---------- Botón de sonido ---------- */
+.sonido-btn{
+  position:fixed;right:14px;bottom:14px;z-index:50;
+  font-size:.95rem;padding:.35rem .9rem;
+}
+
+/* ---------- Arranque y alerta de pedidos ---------- */
+.gate-alertas{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(58,29,16,.95);
+  display:flex;align-items:center;justify-content:center;padding:1rem;
+}
+.gate-caja{
+  background:var(--papel);border:5px solid var(--oro);border-radius:20px;
+  padding:1.5rem 1.5rem 2rem;text-align:center;max-width:420px;width:100%;
+  box-shadow:0 8px 0 rgba(0,0,0,.4);
+}
+.gate-caja .medallon{margin-top:-3.6rem}
+.alerta-pantalla{
+  position:fixed;inset:0;z-index:110;
+  background:var(--sangre);color:var(--crema);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:1.5rem;
+  animation:destello .9s infinite;
+}
+@keyframes destello{50%{background:var(--sangre-osc)}}
+.alerta-icono{font-size:5.5rem;animation:campaneo .5s infinite alternate}
+@keyframes campaneo{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.alerta-titulo{font-family:'Lilita One',cursive;font-size:clamp(2.2rem,8vw,4rem);letter-spacing:1px}
+.alerta-lista{
+  font-family:'Lilita One',cursive;font-size:clamp(1.4rem,5vw,2.4rem);
+  white-space:pre-line;margin:1rem 0 1.8rem;max-height:40vh;overflow:auto;
+}
+.alerta-pantalla .btn-papa{font-size:1.5rem;padding:.7rem 2.2rem}
+
+/* ---------- Filas de la alerta con su botón ---------- */
+.alerta-lista{
+  white-space:normal;width:100%;max-width:560px;
+  display:flex;flex-direction:column;gap:.8rem;
+}
+.alerta-fila{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  background:rgba(0,0,0,.28);border:3px solid var(--oro);border-radius:16px;
+  padding:.7rem 1rem;font-size:clamp(1.2rem,4.5vw,1.8rem);
+  text-align:left;
+}
+.alerta-fila .btn-papa{font-size:1.15rem;padding:.55rem 1.1rem;white-space:nowrap}
+.alerta-pantalla > .btn-papa{font-size:1rem;padding:.3rem 1rem}
+
+/* ---------- Observación por plato ---------- */
+.nota-plato{
+  margin-top:.6rem;border:2px solid var(--madera);border-radius:10px;
+  font-weight:700;background:#fff3b0;
+}
+.obs-plato{
+  display:block;font-size:.8rem;font-weight:800;color:var(--sangre);line-height:1.2;
+}
+/* ---------- Historial ---------- */
+.e-ENT{background:#6b5b53}
+.e-CAN{background:#3b3b3b}
+.resumen{
+  background:var(--papel);border:4px solid var(--madera);border-radius:16px;
+  text-align:center;padding:.8rem .4rem;font-weight:800;
+  box-shadow:0 5px 0 rgba(58,29,16,.4);
+}
+.resumen-num{font-family:'Lilita One',cursive;font-size:clamp(1.4rem,5vw,2.2rem);color:var(--sangre);line-height:1.1}
+.tabla-historial{--bs-table-bg:transparent;color:var(--madera);font-weight:700}
+.tabla-historial thead th{
+  font-family:'Lilita One',cursive;color:var(--sangre);letter-spacing:.5px;
+  border-bottom:3px solid var(--madera);white-space:nowrap;
+}
+.tabla-historial td{border-bottom:2px dotted rgba(58,29,16,.3)}
+
+/* ---------- Administrar menú ---------- */
+.fila-menu{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  padding:.6rem 0;border-bottom:2px dotted rgba(58,29,16,.3);
+}
+.fila-menu:last-child{border-bottom:0}
+.fila-nombre{font-weight:800;font-size:1.1rem;flex:1 1 200px}
+.fila-menu.agotado .fila-nombre{opacity:.6;text-decoration:line-through}
+.fila-menu.agotado .estado{text-decoration:none;margin-left:.4rem}
+.form-check-input{border:3px solid var(--madera);width:1.4rem;height:1.4rem}
+.form-check-input:checked{background-color:var(--sangre);border-color:var(--sangre-osc)}

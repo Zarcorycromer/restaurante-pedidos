@@ -1,0 +1,34 @@
+{% extends 'pedidos/base.html' %}
+{% block titulo %}{{ titulo }} · Casa Roja{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+  <h1 class="titulo-pagina"><i class="bi {{ icono }}"></i> {{ titulo }}</h1>
+</div>
+
+<div class="row">
+  <div class="col-lg-6">
+    <form method="post" class="tablero">
+      {% csrf_token %}
+      {% for campo in form %}
+        <div class="mb-3">
+          {% if campo.field.widget.input_type == 'checkbox' %}
+            <div class="form-check">
+              {{ campo }}
+              <label class="form-check-label etq" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            </div>
+          {% else %}
+            <label class="etq" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+          {% endif %}
+          {% for e in campo.errors %}<div class="text-danger fw-bold">{{ e }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'menu_admin' %}" class="btn-papa gris">Volver</a>
+        <button type="submit" class="btn-papa oro"><i class="bi bi-save-fill"></i> Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

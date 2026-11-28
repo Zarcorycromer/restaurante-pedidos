@@ -1,0 +1,26 @@
+{% extends 'pedidos/base.html' %}
+{% block titulo %}Entrar · Casa Roja{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center" style="margin-top:4.5rem">
+  <div class="col-md-6 col-lg-4">
+    <div class="tablero text-center">
+      <div class="medallon"><i class="bi bi-cup-hot-fill"></i></div>
+      <h1 class="titulo">Casa Roja</h1>
+      <p class="fw-bold mb-4">Ingresa para tomar tu puesto</p>
+      <form method="post" class="text-start">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if form.errors %}
+          <div class="alert alert-danger">Usuario o contraseña incorrectos.</div>
+        {% endif %}
+        <label class="etq">Usuario</label>
+        <input type="text" name="username" class="form-control mb-3" autofocus required>
+        <label class="etq">Contraseña</label>
+        <input type="password" name="password" class="form-control mb-4" required>
+        <button type="submit" class="btn-papa w-100"><i class="bi bi-door-open-fill"></i> Entrar</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

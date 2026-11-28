@@ -1,0 +1,110 @@
+{% extends 'pedidos/base.html' %}
+{% load l10n %}
+{% block titulo %}Nueva orden · Casa Roja{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+  <h1 class="titulo-pagina"><i class="bi bi-journal-plus"></i> Nueva orden</h1>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="tablero mb-3">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="etq">Tipo de pedido</label>
+        <select name="tipo" id="tipo" class="form-select">
+          <option value="MES" {% if datos.tipo != 'LLE' %}selected{% endif %}>En mesa</option>
+          <option value="LLE" {% if datos.tipo == 'LLE' %}selected{% endif %}>Para llevar</option>
+        </select>
+      </div>
+      <div class="col-md-3" id="grupo-mesa">
+        <label class="etq">Mesa</label>
+        <input type="text" name="mesa" class="form-control" maxlength="20" placeholder="Ej: 3" value="{{ datos.mesa }}">
+      </div>
+      <div class="col-md-5">
+        <label class="etq">Observaciones</label>
+        <input type="text" name="observaciones" class="form-control" placeholder="Ej: una hamburguesa sin cebolla" value="{{ datos.observaciones }}">
+      </div>
+    </div>
+  </div>
+
+  {% for c in categorias %}
+    {% if c.productos.all %}
+      <h2 class="categoria-titulo"><i class="bi {{ c.icono }}"></i> {{ c.nombre }}</h2>
+      <div class="row g-3">
+        {% for p in c.productos.all %}
+          <div class="col-6 col-md-4 col-xl-3">
+            <div class="plato-card" data-precio="{{ p.precio|unlocalize }}">
+              <i class="bi {{ c.icono }} icono"></i>
+              <div class="nombre-plato">{{ p.nombre }}</div>
+              <div class="precio">${{ p.precio }}</div>
+              <div class="cantidad">
+                <button type="button" class="mas-menos" data-delta="-1">−</button>
+                <input type="number" name="cant_{{ p.pk }}" value="0" min="0" max="99" readonly>
+                <button type="button" class="mas-menos" data-delta="1">+</button>
+              </div>
+              <input type="text" name="obs_{{ p.pk }}" class="form-control form-control-sm nota-plato"
+                     maxlength="200" placeholder="nota: sin cebolla, bien cocida..." style="display:none">
+ 
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  <div class="barra-total mt-4">
+    <div>
+      <i class="bi bi-receipt"></i> <span id="items">0</span> platos · Total
+      <span id="total" class="total-num">$0.00</span>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'mesero' %}" class="btn-papa gris">Volver</a>
+      <button type="submit" class="btn-papa oro"><i class="bi bi-send-fill"></i> Enviar a cocina</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const tarjetas = document.querySelectorAll('.plato-card');
+  const totalEl = document.getElementById('total');
+  const itemsEl = document.getElementById('items');
+
+  function recalcular() {
+    let total = 0, items = 0;
+    tarjetas.forEach(t => {
+      const cant = parseInt(t.querySelector('input').value) || 0;
+      total += cant * parseFloat(t.dataset.precio);
+      items += cant;
+      t.classList.toggle('activo', cant > 0);
+      const nota = t.querySelector('.nota-plato');
+      nota.style.display = cant > 0 ? '' : 'none';
+      if (cant === 0) nota.value = '';
+    });
+    totalEl.textContent = '$' + total.toFixed(2);
+    itemsEl.textContent = items;
+  }
+
+  document.querySelectorAll('.mas-menos').forEach(b => {
+    b.addEventListener('click', () => {
+      const input = b.parentElement.querySelector('input');
+      const nuevo = (parseInt(input.value) || 0) + parseInt(b.dataset.delta);
+      input.value = Math.max(0, Math.min(99, nuevo));
+      recalcular();
+    });
+  });
+
+  const tipo = document.getElementById('tipo');
+  const grupoMesa = document.getElementById('grupo-mesa');
+  function ajustarMesa() {
+    grupoMesa.style.display = tipo.value === 'MES' ? '' : 'none';
+  }
+  tipo.addEventListener('change', ajustarMesa);
+  ajustarMesa();
+  recalcular();
+</script>
+{% endblock %}

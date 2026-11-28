@@ -1,0 +1,74 @@
+<div class="ticket {% if o.estado == 'PEN' %}pen{% elif o.estado == 'PRE' %}pre{% else %}lis{% endif %}" data-orden="{{ o.pk }}" data-estado="{{ o.estado }}">
+
+  {% if o.estado == 'LIS' and rol == 'mesero' %}
+    <div class="aviso-listo"><i class="bi bi-bell-fill"></i> ¡Listo para entregar!</div>
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <div class="ticket-num">#{{ o.pk }}</div>
+      <span class="estado e-{{ o.estado }}">{{ o.get_estado_display }}</span>
+    </div>
+    <div class="text-end">
+      <span class="etiqueta">
+        {% if o.tipo == 'MES' %}<i class="bi bi-geo-alt-fill"></i> Mesa {{ o.mesa }}{% else %}<i class="bi bi-bag-fill"></i> Para llevar{% endif %}
+      </span>
+      <div class="hora"><i class="bi bi-clock"></i> {{ o.creada|time:"h:i A" }} · hace {{ o.creada|timesince }}</div>
+    </div>
+  </div>
+
+  <div class="quien">
+    <i class="bi bi-person-fill"></i> Mesero: {{ o.mesero.get_full_name|default:o.mesero.username }}
+    {% if o.cocinero %}<br><i class="bi bi-fire"></i> Cocinero: {{ o.cocinero.get_full_name|default:o.cocinero.username }}{% endif %}
+  </div>
+
+  <ul class="platos">
+    {% for d in o.detalles.all %}
+      <li class="plato {% if d.estado == 'LIS' %}listo{% endif %}">
+        <span class="cant">{{ d.cantidad }}×</span>
+        <span class="nombre">{{ d.producto.nombre }}{% if d.observacion %}<small class="obs-plato"><i class="bi bi-chat-left-text-fill"></i> {{ d.observacion }}</small>{% endif %}</span>
+        {% if rol == 'cocina' and o.estado == 'PRE' %}
+          <form method="post" action="{% url 'alternar_plato' d.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="check {% if d.estado == 'LIS' %}on{% endif %}" title="Marcar plato"><i class="bi bi-check-lg"></i></button>
+          </form>
+        {% elif d.estado == 'LIS' %}
+          <i class="bi bi-check-circle-fill ms-auto" style="color:var(--verde)"></i>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if o.observaciones %}
+    <div class="nota"><i class="bi bi-sticky-fill"></i> {{ o.observaciones }}</div>
+  {% endif %}
+
+  <div class="acciones">
+    {% if rol == 'cocina' %}
+      {% if o.estado == 'PEN' %}
+        <form method="post" action="{% url 'tomar_orden' o.pk %}">{% csrf_token %}
+          <button type="submit" class="btn-papa oro"><i class="bi bi-hand-index-thumb-fill"></i> Tomar pedido</button>
+        </form>
+      {% elif o.estado == 'PRE' %}
+        <form method="post" action="{% url 'orden_lista' o.pk %}">{% csrf_token %}
+          <button type="submit" class="btn-papa verde"><i class="bi bi-bell-fill"></i> ¡Orden lista!</button>
+        </form>
+      {% endif %}
+    {% else %}
+      {% if o.estado == 'LIS' %}
+        <form method="post" action="{% url 'orden_entregada' o.pk %}">{% csrf_token %}
+          <button type="submit" class="btn-papa verde"><i class="bi bi-check2-circle"></i> Entregada</button>
+        </form>
+      {% endif %}
+    {% endif %}
+
+    {% if rol == 'mesero' or o.estado != 'LIS' %}
+      <form method="post" action="{% url 'cancelar_orden' o.pk %}"
+            onsubmit="var m=prompt('Motivo de la cancelación:'); if(!m){return false;} this.motivo.value=m; return true;">
+        {% csrf_token %}
+        <input type="hidden" name="motivo">
+        <button type="submit" class="btn-papa gris sm"><i class="bi bi-x-circle-fill"></i> Cancelar</button>
+      </form>
+    {% endif %}
+  </div>
+</div>

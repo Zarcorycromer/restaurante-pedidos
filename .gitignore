@@ -6,3 +6,4 @@ __pycache__/
 .vscode/
 staticfiles/
 crear_usuarios_prueba.py
+respaldos/
